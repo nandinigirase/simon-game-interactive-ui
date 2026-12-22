@@ -247,62 +247,62 @@ h1 {
 }
 
 .button-green {
-    background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
-    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    background: #86EFAC;
+    box-shadow: 0 4px 15px rgba(134, 239, 172, 0.3);
 }
 
 .button-green:hover {
     transform: scale(1.05);
-    box-shadow: 0 6px 25px rgba(76, 175, 80, 0.5);
+    box-shadow: 0 6px 25px rgba(134, 239, 172, 0.5);
 }
 
 .button-green.active {
-    box-shadow: 0 0 30px rgba(76, 175, 80, 0.8), 0 0 60px rgba(76, 175, 80, 0.4);
+    box-shadow: 0 0 30px rgba(134, 239, 172, 0.8), 0 0 60px rgba(134, 239, 172, 0.4);
     transform: scale(1.1);
 }
 
 .button-red {
-    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
-    box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+    background: #FDA4AF;
+    box-shadow: 0 4px 15px rgba(253, 164, 175, 0.3);
 }
 
 .button-red:hover {
     transform: scale(1.05);
-    box-shadow: 0 6px 25px rgba(244, 67, 54, 0.5);
+    box-shadow: 0 6px 25px rgba(253, 164, 175, 0.5);
 }
 
 .button-red.active {
-    box-shadow: 0 0 30px rgba(244, 67, 54, 0.8), 0 0 60px rgba(244, 67, 54, 0.4);
+    box-shadow: 0 0 30px rgba(253, 164, 175, 0.8), 0 0 60px rgba(253, 164, 175, 0.4);
     transform: scale(1.1);
 }
 
 .button-yellow {
-    background: linear-gradient(135deg, #ffeb3b 0%, #ffc107 100%);
-    box-shadow: 0 4px 15px rgba(255, 235, 59, 0.3);
+    background: #FDE68A;
+    box-shadow: 0 4px 15px rgba(253, 230, 138, 0.3);
 }
 
 .button-yellow:hover {
     transform: scale(1.05);
-    box-shadow: 0 6px 25px rgba(255, 235, 59, 0.5);
+    box-shadow: 0 6px 25px rgba(253, 230, 138, 0.5);
 }
 
 .button-yellow.active {
-    box-shadow: 0 0 30px rgba(255, 235, 59, 0.8), 0 0 60px rgba(255, 235, 59, 0.4);
+    box-shadow: 0 0 30px rgba(253, 230, 138, 0.8), 0 0 60px rgba(253, 230, 138, 0.4);
     transform: scale(1.1);
 }
 
 .button-blue {
-    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
-    box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+    background: #93C5FD;
+    box-shadow: 0 4px 15px rgba(147, 197, 253, 0.3);
 }
 
 .button-blue:hover {
     transform: scale(1.05);
-    box-shadow: 0 6px 25px rgba(33, 150, 243, 0.5);
+    box-shadow: 0 6px 25px rgba(147, 197, 253, 0.5);
 }
 
 .button-blue.active {
-    box-shadow: 0 0 30px rgba(33, 150, 243, 0.8), 0 0 60px rgba(33, 150, 243, 0.4);
+    box-shadow: 0 0 30px rgba(147, 197, 253, 0.8), 0 0 60px rgba(147, 197, 253, 0.4);
     transform: scale(1.1);
 }
 
