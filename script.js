@@ -4,9 +4,13 @@ class SimonGame {
         this.playerSequence = [];
         this.score = 0;
         this.round = 1;
+        this.chances = 3;
         this.highScore = parseInt(localStorage.getItem('simonHighScore')) || 0;
         this.isPlaying = false;
         this.isStrictMode = false;
+        this.isAcceptingInput = false;
+        this.keysDown = new Set();
+        this.keyToButton = { '1': 0, '2': 1, '3': 2, '4': 3 };
         this.difficulty = 'medium';
         this.speeds = {
             easy: 1000,
@@ -35,6 +39,7 @@ class SimonGame {
         this.difficultySelect = document.getElementById('difficulty');
         this.scoreDisplay = document.getElementById('score');
         this.roundDisplay = document.getElementById('round');
+        this.chancesDisplay = document.getElementById('chances');
         this.highScoreDisplay = document.getElementById('highScore');
         this.progressFill = document.getElementById('progressFill');
         this.progressText = document.getElementById('progressText');
@@ -55,22 +60,55 @@ class SimonGame {
         this.difficultySelect.addEventListener('change', (e) => {
             this.difficulty = e.target.value;
         });
+        document.addEventListener('keydown', (e) => this.handleKeyboardInput(e));
+        document.addEventListener('keyup', (e) => {
+            const buttonIndex = this.keyToButton[e.key];
+            if (buttonIndex === undefined) return;
+
+            this.keysDown.delete(e.key);
+            this.deactivateButton(this.buttons[buttonIndex]);
+        });
         
         this.buttons.forEach(button => {
             button.addEventListener('click', (e) => this.handlePlayerInput(e));
-            button.addEventListener('mousedown', (e) => this.activateButton(e.target));
+            button.addEventListener('mousedown', (e) => {
+                if (!this.isPlaying || this.isAcceptingInput) this.activateButton(e.target);
+            });
             button.addEventListener('mouseup', (e) => this.deactivateButton(e.target));
             button.addEventListener('mouseleave', (e) => this.deactivateButton(e.target));
             
             button.addEventListener('touchstart', (e) => {
                 e.preventDefault();
-                this.activateButton(e.target);
+                if (!this.isPlaying || this.isAcceptingInput) this.activateButton(e.target);
             });
             button.addEventListener('touchend', (e) => {
                 e.preventDefault();
                 this.deactivateButton(e.target);
             });
         });
+    }
+
+    handleKeyboardInput(e) {
+        const buttonIndex = this.keyToButton[e.key];
+        if (buttonIndex === undefined) return;
+
+        const target = e.target;
+        if (target instanceof HTMLElement &&
+            (target.closest('input, textarea, select') || target.isContentEditable)) {
+            return;
+        }
+
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+        e.preventDefault();
+        if (this.keysDown.has(e.key)) return;
+        this.keysDown.add(e.key);
+
+        if (!this.isPlaying || !this.isAcceptingInput) return;
+
+        const button = this.buttons[buttonIndex];
+        this.activateButton(button);
+        this.handlePlayerInput({ target: button });
     }
     
     initAudio() {
@@ -136,7 +174,9 @@ class SimonGame {
         this.playerSequence = [];
         this.score = 0;
         this.round = 1;
+        this.chances = 3;
         this.isPlaying = true;
+        this.isAcceptingInput = false;
         
         this.updateDisplays();
         this.startBtn.disabled = true;
@@ -150,12 +190,14 @@ class SimonGame {
     
     restartGame() {
         this.isPlaying = false;
+        this.isAcceptingInput = false;
         this.startBtn.disabled = false;
         this.difficultySelect.disabled = false;
         this.sequence = [];
         this.playerSequence = [];
         this.score = 0;
         this.round = 1;
+        this.chances = 3;
         
         this.updateDisplays();
         this.progressFill.style.width = '0%';
@@ -185,6 +227,7 @@ class SimonGame {
     }
     
     async nextRound() {
+        this.isAcceptingInput = false;
         this.playerSequence = [];
         this.addColorToSequence();
         this.updateDisplays();
@@ -195,6 +238,7 @@ class SimonGame {
         await this.delay(500);
         await this.playSequence();
         
+        this.isAcceptingInput = this.isPlaying;
         this.statusMessage.textContent = 'Your turn!';
     }
     
@@ -218,7 +262,7 @@ class SimonGame {
     }
     
     handlePlayerInput(e) {
-        if (!this.isPlaying) return;
+        if (!this.isPlaying || !this.isAcceptingInput) return;
         
         const button = e.target;
         const color = button.dataset.color;
@@ -228,6 +272,7 @@ class SimonGame {
         const currentIndex = this.playerSequence.length - 1;
         
         if (this.playerSequence[currentIndex] !== this.sequence[currentIndex]) {
+            this.isAcceptingInput = false;
             this.handleMistake();
             return;
         }
@@ -235,6 +280,7 @@ class SimonGame {
         this.updateProgress();
         
         if (this.playerSequence.length === this.sequence.length) {
+            this.isAcceptingInput = false;
             this.score += this.round * 10;
             this.round++;
             this.updateDisplays();
@@ -254,6 +300,9 @@ class SimonGame {
     }
     
     async handleMistake() {
+        this.isAcceptingInput = false;
+        this.chances--;
+        this.updateDisplays();
         this.playErrorSound();
         this.statusMessage.textContent = 'Wrong!';
         
@@ -268,6 +317,11 @@ class SimonGame {
         if (this.isStrictMode) {
             this.statusMessage.textContent = 'Game Over! Strict Mode';
             this.restartGame();
+        } else if (this.chances === 0) {
+            this.isPlaying = false;
+            this.startBtn.disabled = false;
+            this.difficultySelect.disabled = false;
+            this.statusMessage.textContent = 'Game Over! No Chances Left.';
         } else {
             this.statusMessage.textContent = 'Try again!';
             this.playerSequence = [];
@@ -276,6 +330,7 @@ class SimonGame {
             await this.delay(1000);
             await this.playSequence();
             
+            this.isAcceptingInput = this.isPlaying;
             this.statusMessage.textContent = 'Your turn!';
         }
     }
@@ -283,6 +338,7 @@ class SimonGame {
     updateDisplays() {
         this.scoreDisplay.textContent = this.score;
         this.roundDisplay.textContent = this.round;
+        this.chancesDisplay.textContent = this.chances;
     }
     
     updateHighScore() {
